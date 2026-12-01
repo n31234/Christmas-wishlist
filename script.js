@@ -187,33 +187,50 @@ let budget = 0;
 function loadPerson(personId) {
     const person = people[personId];
 
-    // Seed each person's wishlist only if they have no saved list.
-    // Existing saved browser data is never overwritten.
-    if (localStorage.getItem(person.giftsKey) === null) {
-        localStorage.setItem(
-            person.giftsKey,
-            JSON.stringify(starterGiftsByPerson[personId] || [])
+    let savedGifts = localStorage.getItem(person.giftsKey);
+    let existingGifts = savedGifts ? JSON.parse(savedGifts) : [];
+
+    // Add missing starter gifts without deleting existing gifts.
+    const starterGifts = starterGiftsByPerson[personId] || [];
+
+    starterGifts.forEach(starter => {
+        const alreadyExists = existingGifts.some(gift =>
+            gift.name.trim().toLowerCase() ===
+            starter.name.trim().toLowerCase()
         );
-    }
+
+        if (!alreadyExists) {
+            existingGifts.push({ ...starter });
+        }
+    });
+
+    gifts = existingGifts;
+
+    // Ensure every gift has a parent note.
+    gifts.forEach(gift => {
+        if (typeof gift.note !== "string") {
+            gift.note = "";
+        }
+    });
+
+    // Save the merged list.
+    localStorage.setItem(person.giftsKey, JSON.stringify(gifts));
 
     if (personId === "me" && localStorage.getItem(person.lockKey) === null) {
         localStorage.setItem(
             person.lockKey,
-            localStorage.getItem("wishlistLocked") === "true" ? "true" : "false"
+            localStorage.getItem("wishlistLocked") === "true"
+                ? "true"
+                : "false"
         );
     }
 
     if (personId === "me" && localStorage.getItem(person.budgetKey) === null) {
         const oldBudget = localStorage.getItem("christmasBudget");
-        if (oldBudget !== null) localStorage.setItem(person.budgetKey, oldBudget);
+        if (oldBudget !== null) {
+            localStorage.setItem(person.budgetKey, oldBudget);
+        }
     }
-
-    const savedGifts = localStorage.getItem(person.giftsKey);
-    gifts = savedGifts ? JSON.parse(savedGifts) : [];
-
-    gifts.forEach(gift => {
-        if (typeof gift.note !== "string") gift.note = "";
-    });
 
     isLocked = localStorage.getItem(person.lockKey) === "true";
     budget = Number(localStorage.getItem(person.budgetKey)) || 0;
