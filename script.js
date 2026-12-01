@@ -213,17 +213,8 @@ function loadPerson(personId) {
         }
     });
 
-    // Save the merged list.
-    localStorage.setItem(person.giftsKey, JSON.stringify(gifts));
-
-    if (personId === "me" && localStorage.getItem(person.lockKey) === null) {
-        localStorage.setItem(
-            person.lockKey,
-            localStorage.getItem("wishlistLocked") === "true"
-                ? "true"
-                : "false"
-        );
-    }
+ // Save the merged list.
+localStorage.setItem(person.giftsKey, JSON.stringify(gifts));
 
     if (personId === "me" && localStorage.getItem(person.budgetKey) === null) {
         const oldBudget = localStorage.getItem("christmasBudget");
@@ -232,7 +223,12 @@ function loadPerson(personId) {
         }
     }
 
-    isLocked = localStorage.getItem(person.lockKey) === "true";
+    if (localStorage.getItem(person.lockKey) === null) {
+    localStorage.setItem(person.lockKey, "true");
+}
+isLocked = localStorage.getItem(person.lockKey) === "true";
+
+isLocked = localStorage.getItem(person.lockKey) === "true";
     budget = Number(localStorage.getItem(person.budgetKey)) || 0;
 }
 
